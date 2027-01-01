@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CALIBER — 1761 Marine Chronometer Gear-Train Puzzle</title>
+  <meta name="description" content="A 1761 London horology & compound gear-train automation puzzle inspired by John Harrison's H4 Marine Chronometer. Mesh brass wheels and coaxial silver pinions across ruby jewel bearings." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="horo-shell">
+    <!-- Top Watchmaker Bench Bar -->
+    <header class="horo-header" aria-label="Chronometer header and controls">
+      <div class="brand-left">
+        <span class="cal-stamp">H4 · 1761</span>
+        <span class="cal-title">CALIBER</span>
+      </div>
+
+      <div class="cal-status-bar">
+        <div class="cal-pill">
+          <span class="pill-k">CALIBER</span>
+          <span id="hud-level" class="pill-v">I / VIII</span>
+        </div>
+        <div class="cal-pill">
+          <span class="pill-k">GEARS</span>
+          <span id="hud-gears" class="pill-v">0</span>
+        </div>
+        <div class="cal-pill accent">
+          <span class="pill-k">TRAIN</span>
+          <span id="hud-status" class="pill-v">MESHING</span>
+        </div>
+      </div>
+
+      <div class="hdr-btns">
+        <button id="btn-bench" class="text-btn" type="button" title="Toggle Free Horology Bench">BENCH</button>
+        <button id="btn-mute" class="icon-btn" type="button" title="Mute Escapement Audio (M)" aria-label="Toggle Sound">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button id="btn-clear" class="icon-btn" type="button" title="Clear Placed Gears (R)" aria-label="Clear Gears">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Jeweler's Bench Workspace -->
+    <main class="horo-main">
+      <!-- Left Ledger: 8 Watchmaker Commissions (Desktop) -->
+      <aside class="side-tray left-tray" aria-label="Chronometer commissions">
+        <section class="tray-card">
+          <div class="tray-head">
+            <span class="tray-eyebrow">CHRONOMETER CALIBS</span>
+            <span id="solved-count" class="tray-meta">0 / 8</span>
+          </div>
+          <div id="level-list" class="level-list"></div>
+        </section>
+
+        <section class="tray-card">
+          <div class="tray-head">
+            <span class="tray-eyebrow">GEAR RATIO LAW</span>
+          </div>
+          <p class="tray-copy">Meshed wheels spin in <strong>opposite directions</strong> with speed <strong>RPM₂ = -RPM₁ × (Z₁ / Z₂)</strong>. Stack a <strong>Silver Upper</strong> wheel on the same ruby arbor as a <strong>Brass Lower</strong> wheel to lock them coaxially and multiply ratios!</p>
+        </section>
+      </aside>
+
+      <!-- Center Chronometer Movement Plate -->
+      <section class="plate-stage" aria-label="Movement plate">
+        <div class="plate-frame">
+          <canvas id="game-canvas" aria-label="1761 Marine Chronometer Gear-Train Movement Plate"></canvas>
+
+          <div id="brief-banner" class="brief-banner"></div>
+
+          <!-- Title Overlay -->
+          <div id="title-overlay" class="horo-modal">
+            <div class="horo-card">
+              <div class="card-crest">LONDON · BOARD OF LONGITUDE · 1761</div>
+              <h1 class="card-brand">CALIBER</h1>
+              <p class="card-copy">Assemble precision involute brass wheels and coaxial silver bridge pinions across ruby jewel bearings to drive every escapement dial at its exact target RPM and spin direction.</p>
+              <div class="card-actions">
+                <button id="btn-start-campaign" class="cta-gold" type="button">OPEN WATCHMAKER BENCH</button>
+                <button id="btn-start-sandbox" class="cta-slate" type="button">FREE HOROLOGY SANDBOX</button>
+              </div>
+              <div class="card-tips">
+                <span><strong>Click Arbor</strong> Place / Remove Gear</span>
+                <span><strong>1–4</strong> Gear Size · <strong>Tab</strong> Layer</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Caliber Solved Overlay -->
+          <div id="win-overlay" class="horo-modal hidden">
+            <div class="horo-card">
+              <div class="card-crest">LONGITUDE TRIAL PASSED</div>
+              <h2 id="win-title" class="win-heading">CALIBER CERTIFIED</h2>
+              <p id="win-copy" class="card-copy">All escapement dials locked cleanly in sync with zero gear binding.</p>
+              <div id="win-stats" class="win-stats"></div>
+              <div class="card-actions row">
+                <button id="btn-win-stay" class="cta-slate" type="button">INSPECT TRAIN</button>
+                <button id="btn-win-next" class="cta-gold" type="button">NEXT CALIBER →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Tray: Live Dial Targets & Inspection (Desktop) -->
+      <aside class="side-tray right-tray" aria-label="Target escapement dials">
+        <section class="tray-card">
+          <div class="tray-head">
+            <span class="tray-eyebrow">ESCAPEMENT TARGETS</span>
+            <span id="target-progress" class="tray-meta">0 / 1</span>
+          </div>
+          <div id="target-list" class="target-list"></div>
+        </section>
+
+        <section class="tray-card">
+          <div class="tray-head">
+            <span class="tray-eyebrow">BENCH CONTROLS</span>
+          </div>
+          <ul class="ctrl-list">
+            <li><strong>Left Click</strong> an empty ruby jewel to seat the selected wheel.</li>
+            <li><strong>Right Click</strong> (or click with Erase) to lift a placed wheel.</li>
+            <li>Switch between <strong>Brass (Lower)</strong> &amp; <strong>Silver (Upper)</strong> plates to build coaxial compound pinions!</li>
+            <li>Keys <kbd>1</kbd>–<kbd>4</kbd> choose teeth · <kbd>Tab</kbd> switches plate.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Tactile Gear Palette Dock (Desktop + Mobile) -->
+    <footer class="gear-dock" aria-label="Gear size and plate layer selector">
+      <div class="layer-toggle" role="group" aria-label="Movement plate layer">
+        <button id="layer-lower" class="layer-btn active" type="button">BRASS · LOWER</button>
+        <button id="layer-upper" class="layer-btn" type="button">SILVER · UPPER</button>
+      </div>
+
+      <div class="tooth-group" role="group" aria-label="Spur gear teeth">
+        <button class="tooth-btn active" data-teeth="8" type="button"><strong>8T</strong><span>PINION</span></button>
+        <button class="tooth-btn" data-teeth="12" type="button"><strong>12T</strong><span>THIRD</span></button>
+        <button class="tooth-btn" data-teeth="16" type="button"><strong>16T</strong><span>CENTER</span></button>
+        <button class="tooth-btn" data-teeth="24" type="button"><strong>24T</strong><span>GREAT</span></button>
+        <button class="tooth-btn erase-btn" data-teeth="0" type="button"><strong>✕</strong><span>LIFT</span></button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
